@@ -1,5 +1,3 @@
-import sys
-
 import pytest
 
 from app import add, divide, multiply, power, subtract
@@ -28,8 +26,3 @@ def test_divide_by_zero():
 
 def test_power():
     assert power(2, 3) == 8
-
-
-def test_matrix_311_failure_demo():
-    if sys.version_info[:2] == (3, 11):
-        assert False, "simulated failure on Python 3.11 for Q4.2"
