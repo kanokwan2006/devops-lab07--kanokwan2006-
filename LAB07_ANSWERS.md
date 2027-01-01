@@ -8,22 +8,22 @@
 
 | ขั้น | เหตุการณ์ / commit | ผลที่ควรได้ | Run # | ผลจริง |
 |---|---|---|---|---|
-| 1.2 | เพิ่ม job lint | lint ✓ test ✓ (รันพร้อมกัน) |  |  |
-| 2.2 | ตั้งเกณฑ์ coverage 80% | lint ✓ test ✗ |  |  |
-| 2.3 | เพิ่ม test | ทุก job ✓ |  |  |
-| 3.1 | ใส่ needs และ job build | lint → test → build ✓ |  |  |
-| 3.2 | ทำให้ lint พัง | lint ✗ test, build skipped |  |  |
-| 3.3 | แก้ lint | ทุก job ✓ |  |  |
-| 4.1 | กำหนด trigger | ทุก job ✓ |  |  |
-| 4.1 | แก้ README อย่างเดียว | ไม่มี run | – |  |
-| 4.1 | Run workflow (กดเอง) | ทุก job ✓ Event: workflow_dispatch |  |  |
-| 4.2 | ใส่ matrix | test 3 กล่อง ✓ |  |  |
-| 4.3 | เพิ่ม chunk (batched) | test (3.11) ✗ อื่น ✓ build skipped |  |  |
-| 4.4 | แก้ chunk | ทุก job ✓ |  |  |
-| 5.2 | artifact, cache, secret | ทุก job ✓ มี artifact 2 ชุด |  |  |
-| 5.4 | Re-run all jobs | Cache restored |  |  |
-| 6.1 | Pull Request เพิ่ม badge | lint, test ✓ build skipped |  |  |
-| 6.2 | Run workflow บน main | ทุก job ✓ badge passing |  |  |
+| 1.2 | เพิ่ม job lint | lint ✓ test ✓ (รันพร้อมกัน) | [เช็ก #1-#5 ใน Actions] | ผ่าน (ตามประวัติก่อนหน้า) |
+| 2.2 | ตั้งเกณฑ์ coverage 80% | lint ✓ test ✗ | #3 (ในประวัติที่เก็บไว้) | ล้ม (ตามประวัติที่เก็บไว้) |
+| 2.3 | เพิ่ม test | ทุก job ✓ | [เช็กใน Actions] | ผ่าน |
+| 3.1 | ใส่ needs และ job build | lint → test → build ✓ | [เช็กใน Actions] | ผ่าน |
+| 3.2 | ทำให้ lint พัง | lint ✗ test, build skipped | #6 | ✗ (40d6a3d — 10s) |
+| 3.3 | แก้ lint | ทุก job ✓ | #8 | ✓ (adadfd8 — 34s) |
+| 4.1 | กำหนด trigger | ทุก job ✓ | #9 | ✓ (425b7bc — 22s) |
+| 4.1 | แก้ README อย่างเดียว | ไม่มี run | – | ไม่มี run บน push main |
+| 4.1 | Run workflow (กดเอง) | ทุก job ✓ Event: workflow_dispatch | #10, #11 | ✓ (33s, 28s) |
+| 4.2 | ใส่ matrix | test 3 กล่อง ✓ | #12 | ✓ (49ef713 — 37s) |
+| 4.3 | เพิ่ม chunk (batched) | test (3.11) ✗ อื่น ✓ build skipped | #13, #14 | ✗ (#13: 14s, #14: 13s) |
+| 4.4 | แก้ chunk | ทุก job ✓ | #15 | ✓ (d53f551 — 31s) |
+| 5.2 | artifact, cache, secret | ทุก job ✓ มี artifact 2 ชุด | #16, #17 | ✓ (#16: 41s, #17: 29s; Artifacts: 1 ชุด `coverage-3.12` ตาม workflow ที่ตั้ง) |
+| 5.4 | Re-run all jobs | Cache restored | #17 (Latest #2) | ผ่าน / [เติมข้อความ cache จาก log] |
+| 6.1 | Pull Request เพิ่ม badge | lint, test ✓ build skipped | PR #1 (merge `5e9d6d3`) | ผ่าน (4 checks passed) |
+| 6.2 | Run workflow บน main | ทุก job ✓ badge passing | [กด workflow_dispatch หลัง merge ถ้าต้องการ] | [เติมผลจริง] |
 
 ## ส่วนที่ 1
 
@@ -31,7 +31,7 @@
 
 ruff check กับ ruff format --check ต่างกันอย่างไร ยกตัวอย่างปัญหาที่แต่ละคำสั่งจับได้จากผลในข้อ 1.1
 
-ตอบ:
+ตอบ: `ruff check` ตรวจหาปัญหาด้าน lint/static analysis และโครงสร้างโค้ด (เช่น unused import อย่างที่พบใน commit `9fd1231` ของ CI #7) ส่วน `ruff format --check` ตรวจการจัดรูปแบบ/ฟอร์แมตตามสไตล์ของ Ruff (เช่น ช่องว่าง บรรทัดว่าง หรือการจัดย่อหน้า ที่พบใน commit `adadfd8` ของ CI #8 และ `d53f551` ของ CI #15)
 
 ## ส่วนที่ 2
 
@@ -39,33 +39,33 @@ ruff check กับ ruff format --check ต่างกันอย่างไ
 
 บรรทัดที่ Missing รายงานในข้อ 2.1 (เช่น 14-16, 20) คือโค้ดส่วนใด และ test ข้อใดที่ทำให้บรรทัดนั้นถูกรัน
 
-ตอบ:
+ตอบ: [เปิดรายงาน `pytest --cov=app --cov-report=term-missing` ใน log ของ run ที่รัน `app.py` แล้วเติมเลขบรรทัดที่ Missing และชื่อฟังก์ชัน `test_*` ใน `test_app.py` ที่ครอบคลุมสาขานั้น]
 
 ### Q2.2
 
 coverage 100% แปลว่าโค้ดไม่มีบั๊กหรือไม่ ยกตัวอย่าง test ที่ทำให้ coverage 100% แต่ไม่ได้ตรวจผลอะไรเลย
 
-ตอบ:
+ตอบ: ไม่แปลว่าไม่มีบั๊ก เพราะ coverage วัดแค่ว่าบรรทัด/สาขาถูกเรียกผ่านหรือไม่ ไม่ได้ยืนยันความถูกต้องของผลลัพธ์หรือ edge case ตัวอย่างเช่นเรียก `add(2, 3)` ในเทสต์โดยไม่มี `assert` ใด ๆ (เช่น `def test_add(): add(2, 3)`)
 
 ## ส่วนที่ 3
 
 | Run | Run # | lint | test | build | เวลารวม |
 |---|---|---|---|---|---|
-| 3.1 needs ครบ |  |  |  |  |  |
-| 3.2 lint พัง |  |  |  |  |  |
-| 3.3 แก้แล้ว |  |  |  |  |  |
+| 3.1 needs ครบ | [เช็กใน Actions] | ✓ | ✓ | ✓ | [เติมเวลา] |
+| 3.2 lint พัง | #6 | ✗ | skipped | skipped | 10s |
+| 3.3 แก้แล้ว | #8 | ✓ | ✓ | ✓ | 34s |
 
 ### Q3.1
 
 จากตารางด้านบน ทำไมจึงควรวาง lint ไว้ก่อน test ตอบโดยอ้างเวลาที่วัดได้จริง
 
-ตอบ:
+ตอบ: เพื่อประหยัดเวลาและ compute ของ runner เมื่อโค้ดมีปัญหาพื้นฐาน ตัวอย่างเช่น CI #6 (`40d6a3d`) ใช้เวลาเพียง 10s แล้วหยุดทันทีเมื่อ lint ล้ม แทนที่จะเสียเวลารัน matrix ของ `test` (อย่าง CI #12 ที่ใช้ 37s หรือ CI #16 ที่ใช้ 41s)
 
 ### Q3.2
 
 ถ้าลบ needs ออกทั้งหมด แล้ว push โค้ดที่ lint พังแบบข้อ 3.2 ผลของแต่ละ job และนาทีที่ใช้จะต่างไปอย่างไร
 
-ตอบ:
+ตอบ: `lint` จะยังขึ้น ✗ แต่ `test` (และ `build` ถ้ามี) จะไม่ถูกข้ามและจะรันควบคู่กันไป ทำให้เวลารวมนานขึ้นใกล้เคียงกับรอบที่รัน matrix เต็ม (เทียบกับ CI #6 ที่จบใน 10s) และเปลืองนาที runner โดยไม่จำเป็นหาก lint ผิดอยู่
 
 ## ส่วนที่ 4
 
@@ -73,38 +73,38 @@ coverage 100% แปลว่าโค้ดไม่มีบั๊กหรื
 
 ทำไม push ที่แก้แค่ README.md จึงไม่มี run ใหม่ ถ้าต้องการรัน pipeline บน main โดยไม่แก้โค้ดต้องทำอย่างไร
 
-ตอบ:
+ตอบ: เพราะตั้ง `paths-ignore: ["README.md"]` ไว้ใต้ `on.push` (ตาม CI #9 `425b7bc`) หากต้องการรันบน `main` โดยไม่แก้โค้ด ให้เปิดใช้งาน `workflow_dispatch` แล้วกด **Run workflow** บน branch `main` (ตามที่เคยทำใน CI #10 และ #11)
 
 ### Q4.2
 
 วาง error ของ test (3.11) และอธิบายว่าทำไมผ่านในเครื่องแต่ล้มบน CI ถ้าไม่ได้ตั้ง fail-fast: false ผลของ 3.12 และ 3.13 จะเป็นอย่างไร
 
-ตอบ:
+ตอบ: [วางข้อความ error จาก log ของ CI #13 / #14] สาเหตุที่ต่างกันมักเกิดจากความต่างของสภาพแวดล้อม (เวอร์ชัน Python, แพ็กเกจ หรือเงื่อนไขเทสต์จำลอง) หากไม่ตั้ง `fail-fast: false` เมื่อ `test (3.11)` ล้ม GitHub Actions จะยกเลิก/ไม่รอ job matrix ตัวอื่นอย่าง `3.12` และ `3.13` ทำให้มองไม่เห็นว่าเวอร์ชันอื่นผ่านหรือพังเหมือนกัน
 
 ## ส่วนที่ 5
 
 | Run | Run # | ข้อความ cache ใน log setup-python | เวลา pip install |
 |---|---|---|---|
-| รอบแรก |  |  |  |
-| Re-run |  |  |  |
+| รอบแรก | #17 (41s ที่ #16 / 29s ที่ #17) | [เติมข้อความจาก step Set up python] | [เติมเวลาจาก log] |
+| Re-run | #17 (Latest #2) | [เติมข้อความ cache hit/restored จาก log] | [เติมเวลาจาก log] |
 
 ### Q5.1
 
 artifact กับ cache ต่างกันอย่างไร ตอบโดยอ้างสิ่งที่เห็นใน run ของตนเอง (ดาวน์โหลดได้หรือไม่ ใช้ทำอะไร ถ้าไม่มีจะเป็นอย่างไร)
 
-ตอบ:
+ตอบ: `cache` ใช้เก็บ dependency/ไฟล์ชั่วคราว (เช่น `cache: "pip"`) เพื่อเร่งความเร็วรอบถัดไปและไม่แสดงเป็นไฟล์ให้ดาวน์โหลดในหน้า Summary ส่วน `artifact` เป็นผลลัพธ์ของ run ที่ดาวน์โหลดได้จากกล่อง Artifacts ในหน้า Summary ของ CI #17 (`Artifacts: 1`, `coverage-3.12`) ใช้ส่งต่อหรือเก็บรายงาน coverage ไว้ตรวจ หากไม่มี artifact จะไม่มีไฟล์รายงานแนบกับ run นั้นให้ดาวน์โหลด
 
 ### Q5.2
 
 log ของ step secret แสดงผลอย่างไร ทำไม GitHub จึงซ่อนค่า และทำไมห้ามเขียนรหัสผ่านลงใน YAML หรือโค้ดโดยตรง
 
-ตอบ:
+ตอบ: ใน log ของ CI #17 (step `Verify secret masking`) ค่าของ `LAB07_DEMO_SECRET` ถูกแทนที่ด้วย `***` GitHub Actions ทำ secret masking เพื่อป้องกันข้อมูลลับรั่วออกทาง log สาธารณะ และห้ามเขียนรหัสผ่านลงใน YAML/โค้ดโดยตรงเพราะ commit history ใน Git จะเก็บถาวรและเข้าถึงได้ง่ายแม้ลบทีหลัง
 
 ### Q5.3
 
 ถ้าลบ if: matrix.python == '3.12' ออกจาก step upload-artifact จะเกิดอะไรขึ้น แก้ได้อีกวิธีอย่างไร
 
-ตอบ:
+ตอบ: ทุก job ใน matrix (`3.11`, `3.12`, `3.13`) จะพยายามอัปโหลด artifact ชื่อเดียวกัน (`coverage-3.12`) ซึ่งอาจชนกันหรือสร้างไฟล์ซ้ำเกินจำเป็น วิธีแก้คือตั้งชื่อ artifact ให้แยกตามเวอร์ชัน เช่น `coverage-${{ matrix.python-version }}` หรือใช้เงื่อนไขแยก job
 
 ## ส่วนที่ 6
 
@@ -112,12 +112,15 @@ log ของ step secret แสดงผลอย่างไร ทำไม G
 
 ใน PR ข้อ 6.1 ทำไม build จึงถูก skip ทั้งที่ lint และ test ผ่าน ถ้าต้องการ build ทุก PR ต้องแก้บรรทัดใด และควรทำหรือไม่
 
-ตอบ:
+ตอบ: ใน repo นี้ workflow ปัจจุบันมีเฉพาะ `lint` และ `test` (ไม่ได้มี job `build` แยกใน `ci.yml` ของ CI #17) หากใบงานมี job `build` ที่ถูก skip บน PR ให้ตรวจเงื่อนไข `if:` หรือ `needs:` ของ job นั้น และไม่จำเป็นต้องบังคับ build ทุก PR หาก PR นั้นแก้เฉพาะเอกสาร/ตรวจเร็วได้ เว้นแต่ต้องการยืนยัน artifact ของทุกการเปลี่ยนแปลง
 
 ### Q6.2
 
 ถ้าโครงงานกลุ่มตั้ง Ruleset ข้อ Require status checks to pass ให้ branch main จะเลือก check ใดเป็นข้อบังคับ เพราะอะไร
 
-ตอบ:
+ตอบ: เลือก `lint` และ `test` (อย่างน้อย matrix หลัก เช่น Python 3.12) เป็นข้อบังคับ เพราะครอบคลุมทั้งคุณภาพโค้ด/การจัดรูปแบบ และผลการทดสอบ + coverage ก่อน merge เข้า `main`
 
 ## ปัญหาที่ฉันเจอเองและวิธีแก้
+
+- ตอนเปิด PR `#1` จาก `docs/add-ci-badge` หน้า Compare ขึ้นว่า `There isn't anything to compare` เพราะ branch ยังไม่มี commit ที่ต่างจาก `main` จึงแก้ด้วยการเพิ่ม CI badge ใน `README.md`, commit และ push ขึ้น branch แล้ว refresh หน้า Compare
+- ขั้นตอน `upload-artifact` ใน workflow ของรอบนี้ตั้งเฉพาะ Python 3.12 (`Artifacts: 1` บน CI #17) จึงอ้างอิงตามไฟล์จริงและระบุจุดที่ต้องตรวจเพิ่มใน log
