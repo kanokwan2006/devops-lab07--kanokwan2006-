@@ -42,3 +42,10 @@ jobs:
         with:
           name: coverage-3.12
           path: coverage-3.12.xml
+      - name: Verify secret masking
+        if: matrix.python-version == '3.12'
+        env:
+          DEMO_SECRET: ${{ secrets.LAB07_DEMO_SECRET }}
+        run: |
+          echo "Secret length: ${#DEMO_SECRET}"
+          echo "$DEMO_SECRET"
