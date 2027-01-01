@@ -1,12 +1,11 @@
 # DevOps Lab 07: CI Pipeline
 
+[![CI](https://github.com/kanokwan2006/devops-lab07--kanokwan2006-/actions/workflows/ci.yml/badge.svg)](https://github.com/kanokwan2006/devops-lab07--kanokwan2006-/actions/workflows/ci.yml)
 
 โค้ดเครื่องคิดเลขสำหรับใบงานปฏิบัติการที่ 7 รายวิชา 02-323-306 การพัฒนาและปฏิบัติการ (DevOps)
-
 
 ## เริ่มต้น
 
 1. กด **Use this template** แล้วเลือก **Create a new repository** (ไม่ใช้ Fork และไม่ clone repo กลางโดยตรง)
 2. ตั้งชื่อ `devops-lab07-<username>` เลือก **Public**
 3. clone repository ของตนเอง แล้วทำตามใบงาน
-
